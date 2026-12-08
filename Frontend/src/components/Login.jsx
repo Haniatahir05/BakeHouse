@@ -3,6 +3,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
+import api from "../Api";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email"),
@@ -20,7 +21,13 @@ function Login() {
   const navigate = useNavigate();
 
   async function myFormSubmissionFunction(data) {
-    navigate("/customer");
+    try {
+      const response = await api.post("/users/Login", data);
+      localStorage.setItem("customerAccessToken", response.data.accessToken);
+      navigate("/customer-dashboard");
+    } catch (error) {
+      alert(error.response?.data?.message || "Login failed");
+    }
   }
 
   return (
@@ -72,6 +79,15 @@ function Login() {
                 <button type="submit" className="btn btn-dark fw-bold w-100">
                   Login
                 </button>
+
+                <div className="d-flex justify-content-center gap-3 mt-3">
+                  <Link to="/admin-login" className="small text-decoration-none text-dark">
+                    Login as Admin
+                  </Link>
+                  <Link to="/rider-login" className="small text-decoration-none text-dark">
+                    Login as Delivery Rider
+                  </Link>
+                </div>
 
                 <p className="text-center text-secondary small mt-4 mb-0">
                   Don&apos;t have an account?{" "}

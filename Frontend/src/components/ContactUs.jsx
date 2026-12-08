@@ -1,6 +1,7 @@
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import api from "../Api";
 
 const contactSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -18,8 +19,14 @@ function ContactUs() {
     resolver: zodResolver(contactSchema),
   });
 
-  function myFormSubmissionFunction(data) {
-    console.log("Form submitted.", data);
+  async function myFormSubmissionFunction(data) {
+    try {
+      await api.post("/contacts/Contact", data);
+      alert("Message sent successfully");
+    } catch (error) {
+      console.error("Contact form submission failed:", error.response?.data || error.message);
+      alert(error.response?.data?.message || "Failed to send message");
+    }
   }
 
   return (

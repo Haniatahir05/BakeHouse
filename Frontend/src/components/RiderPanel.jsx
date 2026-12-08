@@ -1,13 +1,21 @@
 import React from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 
 function RiderPanel() {
+  const navigate = useNavigate();
+
+  function logout() {
+    localStorage.removeItem("riderAccessToken");
+    navigate("/");
+  }
+
   return (
     <div className="container-fluid my-4">
       {/* Top Header */}
       <div className="card border-0 shadow-sm mb-4 bg-light">
         <div className="card-body d-flex justify-content-between align-items-center">
           <h3 className="m-0 text-dark fw-bold">BakeHouse - Rider Portal</h3>
-          <button className="btn btn-outline-danger btn-sm" disabled>
+          <button className="btn btn-outline-danger btn-sm" onClick={logout}>
              Logout
           </button>
         </div>
@@ -25,9 +33,9 @@ function RiderPanel() {
             >
                Dashboard
             </button>
-            <button type="button" className="list-group-item list-group-item-action text-secondary" style={{ cursor: 'default' }}>
+            <Link to="/assigned-orders" className="list-group-item list-group-item-action text-secondary">
                Assigned Orders
-            </button>
+            </Link>
             <button type="button" className="list-group-item list-group-item-action text-secondary" style={{ cursor: 'default' }}>
                Pickup Orders
             </button>

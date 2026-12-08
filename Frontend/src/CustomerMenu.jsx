@@ -18,6 +18,8 @@ function CustomerMenu() {
         </button>
         <div className="collapse navbar-collapse" id="customerMenu">
           <div className="navbar-nav ms-auto">
+            <Link className="nav-link" to="/customer-dashboard">Dashboard</Link>
+            <Link className="nav-link" to="/customer/orders">My Orders</Link>
             <Link className="nav-link" to="/signup">Sign Up</Link>
             <Link className="nav-link" to="/login">Login</Link>
             <Link className="nav-link" to="/contact">Contact</Link>

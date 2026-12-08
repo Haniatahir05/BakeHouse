@@ -1,13 +1,21 @@
 import React from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 
 function AdminDashboard() {
+  const navigate = useNavigate();
+
+  function logout() {
+    localStorage.removeItem("adminAccessToken");
+    navigate("/");
+  }
+
   return (
     <div className="container-fluid my-4">
       {/* Top Header */}
       <div className="card shadow-sm mb-4 border-0 bg-white">
         <div className="card-body d-flex justify-content-between align-items-center">
           <h3 className="m-0 text-dark fw-bold">BakeHouse Admin Portal</h3>
-          <button className="btn btn-outline-danger btn-sm" disabled>
+          <button className="btn btn-outline-danger btn-sm" onClick={logout}>
             Logout
           </button>
         </div>
@@ -18,12 +26,12 @@ function AdminDashboard() {
         {/* Left Sidebar */}
         <div className="col-md-3 col-lg-2 mb-3">
           <div className="list-group shadow-sm">
-            <button className="list-group-item list-group-item-action active bg-dark text-white border-dark fw-semibold">
+            <Link to="/admin-dashboard" className="list-group-item list-group-item-action active bg-dark text-white border-dark fw-semibold">
               Dashboard
-            </button>
-            <button className="list-group-item list-group-item-action text-secondary">Products</button>
+            </Link>
+            <Link to="/add-product" className="list-group-item list-group-item-action text-secondary">Products</Link>
             <button className="list-group-item list-group-item-action text-secondary">Recipes</button>
-            <button className="list-group-item list-group-item-action text-secondary">Orders</button>
+            <Link to="/manage-orders" className="list-group-item list-group-item-action text-secondary">Orders</Link>
             <button className="list-group-item list-group-item-action text-secondary">Custom Cakes</button>
             <button className="list-group-item list-group-item-action text-secondary">Customers</button>
             <button className="list-group-item list-group-item-action text-secondary">Settings</button>

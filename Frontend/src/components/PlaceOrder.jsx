@@ -1,7 +1,7 @@
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { createOrder } from "../Service/Api";
+import { createOrder } from "../Api";
 
 const placeOrderSchema = z.object({
   serviceId: z.string().min(1, "Service ID is required"),

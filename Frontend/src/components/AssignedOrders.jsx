@@ -1,7 +1,8 @@
 import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { updateOrderStatus } from "../Service/Api";
+import { getAssignedOrders, updateOrderStatus } from "../Api";
 
 const assignedOrdersSchema = z.object({
   orderId: z.string().min(1, "Order ID is required"),
@@ -12,6 +13,8 @@ const assignedOrdersSchema = z.object({
 });
 
 function AssignedOrders() {
+  const [orders, setOrders] = useState([]);
+  const [loadError, setLoadError] = useState("");
   const {
     register,
     handleSubmit,
@@ -20,9 +23,25 @@ function AssignedOrders() {
     resolver: zodResolver(assignedOrdersSchema),
   });
 
+  useEffect(() => {
+    getAssignedOrders()
+      .then((response) => setOrders(response.data))
+      .catch((error) => {
+        setLoadError(error.response?.data?.message || "Could not load assigned orders");
+        console.error("Assigned orders request failed:", error.message);
+      });
+  }, []);
+
   async function myFormSubmissionFunction(data) {
     try {
-      await updateOrderStatus(data.orderId, data.deliveryStatus);
+      await updateOrderStatus(data.orderId, data.deliveryStatus, "rider");
+      setOrders((currentOrders) =>
+        currentOrders.map((order) =>
+          order._id === data.orderId
+            ? { ...order, status: data.deliveryStatus }
+            : order
+        )
+      );
     } catch (error) {
       console.error("Delivery update failed:", error.response?.data?.message || error.message);
     }
@@ -36,6 +55,15 @@ function AssignedOrders() {
             <div className="card-body p-4 p-md-5">
               <h1 className="h3 text-center text-dark mb-2">Bakehouse</h1>
               <p className="text-center text-muted mb-4">Assigned Orders</p>
+
+              {loadError && <p className="text-danger">{loadError}</p>}
+              {orders.map((order) => (
+                <div className="border rounded p-3 mb-3" key={order._id}>
+                  <p className="mb-1"><strong>Order ID:</strong> {order._id}</p>
+                  <p className="mb-1"><strong>Status:</strong> {order.status}</p>
+                  <p className="mb-0"><strong>Delivery Address:</strong> {order.deliveryAddress}</p>
+                </div>
+              ))}
 
               <form onSubmit={handleSubmit(myFormSubmissionFunction)}>
                 <div className="row g-3">

@@ -1,7 +1,7 @@
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { updateOrderStatus } from "../Service/Api";
+import { updateOrderStatus } from "../Api";
 
 const manageOrderSchema = z.object({
   orderId: z.string().min(1, "Order ID is required"),
@@ -23,7 +23,7 @@ function ManageOrders() {
 
   async function myFormSubmissionFunction(data) {
     try {
-      await updateOrderStatus(data.orderId, data.orderStatus);
+      await updateOrderStatus(data.orderId, data.orderStatus, "admin");
     } catch (error) {
       console.error("Order update failed:", error.response?.data?.message || error.message);
     }

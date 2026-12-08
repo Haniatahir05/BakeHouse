@@ -1,53 +1,55 @@
-import "dotenv/config";
+
+// Load environment variables from the .env file
+import dotenv from "dotenv";
+dotenv.config();
+
+// Import required packages
 import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
 
+// Import route files
 import productRoutes from "./Routes/ProductRoutes.js";
-import orderRoutes from "./Routes/OrderRoutes.js";
 import userRoutes from "./Routes/UserRoutes.js";
+import orderRoutes from "./Routes/OrderRoutes.js";
 import contactRoutes from "./Routes/ContactRoutes.js";
-import customCakeRoutes from "./Routes/CustomCakeRoutes.js";
+import CustomeCakeRoutes from './Routes/CustomCakeRoutes.js';
 
+// Create the Express application
 const app = express();
-const port = Number(process.env.PORT || 3000);
-const mongoUri = process.env.MONGO_URI;
 
-if (!mongoUri) {
-  throw new Error("MONGO_URI is required in Backend/.env");
-}
+// Allow the frontend to communicate with the backend
+app.use(cors());
 
-app.use(cors({
-  origin: process.env.FRONTEND_ORIGIN || "http://localhost:5173"
-}));
-
+// Convert incoming JSON data into a JavaScript object
 app.use(express.json());
 
-app.get("/health", (_req, res) => {
-  res.json({ status: "ok" });
-});
 
-app.use("/products", productRoutes);
-app.use("/orders", orderRoutes);
+// Connect different routes with their URL paths
+app.use("/services", productRoutes);
 app.use("/users", userRoutes);
+app.use("/orders", orderRoutes);
 app.use("/contacts", contactRoutes);
-app.use("/custom-cakes", customCakeRoutes);
+app.use("/customcakes", CustomeCakeRoutes);
 
-app.use((error, _req, res, _next) => {
-  console.error(error);
-  res.status(500).json({ message: "Internal server error" });
-});
+// Get the port number from .env or use 3000
+const PORT = process.env.PORT || 3000;
 
-mongoose
-  .connect(mongoUri)
+// Connect to MongoDB
+mongoose.connect(process.env.MONGODB_URI)
   .then(() => {
-    app.listen(port, () => {
-      console.log(`BakeHouse API running on port ${port}`);
+    // Show a message when the database is connected
+    console.log("Connected to MongoDB");
+
+    // Start the server after the database connection
+    app.listen(PORT, () => {
+      console.log(`Server is running on port ${PORT}`);
     });
   })
   .catch((error) => {
-    console.error("Database connection failed:", error.message);
-    process.exitCode = 1;
+    // Show an error if the database connection fails
+    console.error("Error connecting to MongoDB:", error.message);
   });
 
+// Export the Express application
 export default app;
